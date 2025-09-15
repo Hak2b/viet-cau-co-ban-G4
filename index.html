@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spelling Game: School Day Fun</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* New School Day Fun theme */
+            --primary-color: #f39c12; /* Yellow */
+            --primary-dark: #e67e22;
+            --accent-color: #3498db; /* Blue */
+            --secondary-color: #e74c3c; /* Red */
+            --background-color: #34495e; /* Dark Blue-Gray (Chalkboard) */
+            --container-bg: rgba(255, 255, 255, 0.98);
+            --text-color: #333;
+            --light-text: #7f8c8d;
+            --success-color: #2ecc71; /* Green */
+            --error-color: #e74c3c;
+            --border-color: #ecf0f1;
+            --light-bg-highlight: #fdf3e6;
+        }
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--background-color);
+            background-image:
+                linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
+            background-size: 20px 20px;
+            min-height: 100vh;
+            margin: 0;
+            padding: 10px;
+            overflow: hidden;
+            color: var(--text-color);
+        }
+        #effect-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+        #game-container {
+            text-align: center;
+            background: var(--container-bg);
+            padding: 25px 30px;
+            border-radius: 24px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            width: 90%;
+            max-width: 680px;
+            position: relative;
+            border: 2px solid #fff;
+            z-index: 1;
+        }
+        h1 {
+            font-family: 'Architects Daughter', cursive;
+            font-size: clamp(32px, 7vw, 48px);
+            margin-bottom: 10px;
+            color: var(--primary-color);
+            font-weight: 400;
+        }
+        p {
+            font-size: clamp(16px, 4.2vw, 18px);
+            line-height: 1.6;
+            margin-top: 0;
+        }
+        #vietnamese-translation {
+            font-size: clamp(18px, 5vw, 22px);
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin: 20px 0 10px 0;
+            padding: 10px 15px;
+            background-color: var(--light-bg-highlight);
+            border-radius: 12px;
+            min-height: 30px;
+            user-select: none;
+        }
+        input[type="text"] {
+            padding: 14px 20px;
+            font-size: clamp(16px, 4.5vw, 18px);
+            width: 100%;
+            max-width: 500px;
+            margin: 20px 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            background-color: #FFF;
+            color: var(--text-color);
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 8px rgba(243, 156, 18, 0.5);
+        }
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 10px;
+        }
+        button {
+            padding: 12px 25px;
+            font-size: clamp(15px, 4.2vw, 17px);
+            cursor: pointer;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+            transition: background-color 0.3s, transform 0.2s, box-shadow 0.3s;
+        }
+        .btn-play { background-color: var(--accent-color); }
+        .btn-play:hover:not(:disabled) { background-color: #2980b9; transform: translateY(-2px); }
+
+        .btn-check { background-color: var(--primary-color); }
+        .btn-check:hover:not(:disabled) { background-color: var(--primary-dark); transform: translateY(-2px); }
+        
+        .btn-hint { background-color: var(--secondary-color); }
+        .btn-hint:hover:not(:disabled) { background-color: #c0392b; transform: translateY(-2px); }
+        
+        .btn-reset { background-color: var(--light-text); }
+        .btn-reset:hover:not(:disabled) { background-color: #7f8c8d; transform: translateY(-2px); }
+
+        button:disabled {
+            background-color: #bdc3c7;
+            cursor: not-allowed;
+            transform: none;
+        }
+        #hint {
+            color: var(--text-color);
+            font-style: italic;
+            font-weight: 600;
+            margin-top: 15px;
+            font-size: clamp(14px, 3.8vw, 16px);
+            user-select: none;
+            line-height: 1.5;
+            min-height: 22px;
+        }
+        .progress-display {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            background-color: var(--light-bg-highlight);
+            border-radius: 12px;
+            padding: 10px 15px;
+            margin-top: 20px;
+        }
+        .progress-display p {
+            font-size: clamp(18px, 4.5vw, 20px);
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin: 0;
+        }
+        #result {
+            font-size: clamp(16px, 4.2vw, 19px);
+            font-weight: 600;
+            margin-top: 15px;
+            min-height: 27px;
+        }
+        .particle {
+            position: absolute;
+            opacity: 0;
+            font-size: 28px;
+            will-change: transform, opacity;
+            animation: star-burst 1s ease-out forwards;
+        }
+        @keyframes star-burst {
+            0% { transform: scale(0); opacity: 1; }
+            50% { transform: scale(1.5); opacity: 0.5; }
+            100% { transform: scale(1); opacity: 0; }
+        }
+        .modal {
+            display: none; position: fixed; z-index: 200; left: 0; top: 0; width: 100%; height: 100%;
+            overflow: auto; background-color: rgba(0,0,0,0.7); align-items: center; justify-content: center;
+        }
+        .modal-content {
+            background-color: #fff; color: var(--text-color); margin: auto; padding: 20px; border: 1px solid var(--border-color);
+            width: 90%; max-width: 600px; border-radius: 16px; max-height: 80vh; overflow-y: auto;
+        }
+        .modal-content h2 { color: var(--primary-dark); }
+        .modal-content ul { list-style: none; padding: 0; }
+        .modal-content li { background: var(--light-bg-highlight); border-radius: 8px; padding: 10px; margin-bottom: 10px; text-align: left; border: 1px solid var(--border-color); }
+        .modal-content li strong { color: var(--primary-dark); }
+        .close-button { color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div id="effect-container"></div>
+    <div id="game-container">
+        <h1>Welcome to School Day Fun!</h1>
+        <p>Please enter your name to start.</p>
+        <input type="text" id="playerNameInput" placeholder="Your Name">
+        <button class="btn-check" onclick="submitName()">Start Game</button>
+    </div>
+
+    <div id="reviewModal" class="modal">
+        <div class="modal-content">
+            <span class="close-button" onclick="closeReviewModal()">&times;</span>
+            <h2>Xem lại lỗi sai</h2>
+            <ul id="mistakeList"></ul>
+        </div>
+    </div>
+
+    <script>
+        const sentences = [
+            { en: "Where are you from?", vi: "Bạn từ đâu đến?" },
+            { en: "I’m from England.", vi: "Tôi đến từ nước Anh." },
+            { en: "What’s his full name?", vi: "Tên đầy đủ của anh ấy là gì?" },
+            { en: "When’s your birthday?", vi: "Khi nào là sinh nhật của bạn?" },
+            { en: "It’s in May.", vi: "Nó vào tháng Năm." },
+            { en: "It’s on May 1st.", vi: "Nó vào ngày 1 tháng Năm." },
+            { en: "What’s the date today?", vi: "Hôm nay là ngày mấy?" },
+            { en: "It’s the fifth of October.", vi: "Hôm nay là ngày 5 tháng 10." },
+            { en: "What can you do?", vi: "Bạn có thể làm gì?" },
+            { en: "I can dance.", vi: "Tôi có thể nhảy." },
+            { en: "Where is Trang An school?", vi: "Trường Tràng An ở đâu?" },
+            { en: "It’s in Nguyen Du street.", vi: "Nó ở trên đường Nguyễn Du." },
+            { en: "What class are you in?", vi: "Bạn học lớp nào?" },
+            { en: "I’m in class 4C.", vi: "Tôi học lớp 4C." },
+            { en: "What lessons have you got today?", vi: "Hôm nay bạn có những tiết học nào?" },
+            { en: "I’ve got English.", vi: "Tôi có môn Tiếng Anh." },
+            { en: "What is your favorite subject?", vi: "Môn học yêu thích của bạn là gì?" },
+            { en: "What day is it today?", vi: "Hôm nay là thứ mấy?" },
+            { en: "Today is Monday.", vi: "Hôm nay là thứ Hai." },
+            { en: "How often have you got English?", vi: "Bạn có tiết Tiếng Anh thường xuyên không?" },
+            { en: "I have English three times a week.", vi: "Tôi có Tiếng Anh ba lần một tuần." },
+            { en: "How many books are there in your schoolbag?", vi: "Có bao nhiêu quyển sách trong cặp của bạn?" },
+            { en: "What does he look like?", vi: "Anh ấy trông như thế nào?" },
+            { en: "He’s tall and thin.", vi: "Anh ấy cao và gầy." },
+            { en: "Who is taller?", vi: "Ai cao hơn?" },
+            { en: "Tom is taller.", vi: "Tom cao hơn." },
+            { en: "What time is it?", vi: "Bây giờ là mấy giờ?" },
+            { en: "What time do you get up?", vi: "Bạn thức dậy lúc mấy giờ?" },
+            { en: "What’s his job?", vi: "Công việc của anh ấy là gì?" },
+            { en: "He’s a doctor.", vi: "Anh ấy là một bác sĩ." },
+            { en: "Where does he work?", vi: "Anh ấy làm việc ở đâu?" },
+            { en: "What’s your favorite food?", vi: "Món ăn yêu thích của bạn là gì?" },
+            { en: "What’s she like?", vi: "Cô ấy là người như thế nào?" },
+            { en: "She’s kind.", vi: "Cô ấy tốt bụng." },
+            { en: "What are you going to do?", vi: "Bạn sẽ làm gì?" },
+            { en: "I’m going to visit Nha Trang City.", vi: "Tôi sẽ đi thăm Thành phố Nha Trang." },
+            { en: "What animal is that?", vi: "Đó là con vật gì?" },
+            { en: "Why do you want to go to the bookshop?", vi: "Tại sao bạn muốn đến hiệu sách?" },
+            { en: "What’s he wearing?", vi: "Anh ấy đang mặc gì?" },
+            { en: "He’s wearing a T-shirt and jeans.", vi: "Anh ấy đang mặc áo phông và quần jean." },
+            { en: "What is she going to do?", vi: "Cô ấy sẽ làm gì?" },
+            { en: "She’s going to buy some fruit.", vi: "Cô ấy sẽ đi mua một ít trái cây." },
+            { en: "Which do you prefer, football or badminton?", vi: "Bạn thích bóng đá hay cầu lông hơn?" },
+            { en: "I prefer football.", vi: "Tôi thích bóng đá hơn." },
+            { en: "Where did you go?", vi: "Bạn đã đi đâu?" },
+            { en: "I went to HaLong Bay.", vi: "Tôi đã đi Vịnh Hạ Long." },
+            { en: "When did you come back from Ha Long Bay?", vi: "Khi nào bạn trở về từ Vịnh Hạ Long?" },
+            { en: "I came back yesterday.", vi: "Tôi đã trở về ngày hôm qua." }
+        ];
+        let playerName = '';
+        let incorrectAnswers = [];
+        let currentSentenceIndex = 0;
+        let completedCount = 0;
+        let isPlaying = false;
+        let autoPlayInterval;
+        let wrongAttempts = 0;
+        const TOTAL_SENTENCES = sentences.length;
+
+        function showGoldStarEffect() {
+            const container = document.getElementById('effect-container');
+            for (let i = 0; i < 15; i++) {
+                const star = document.createElement('div');
+                star.className = 'particle';
+                star.textContent = '⭐';
+                container.appendChild(star);
+
+                star.style.left = `${Math.random() * 100}vw`;
+                star.style.top = `${Math.random() * 100}vh`;
+                star.style.fontSize = `${Math.random() * 20 + 20}px`;
+                star.style.animationDelay = `${Math.random() * 0.5}s`;
+                
+                star.addEventListener('animationend', () => {
+                    star.remove();
+                });
+            }
+        }
+
+        function playSentence() {
+            if (!isPlaying && sentences[currentSentenceIndex]) {
+                isPlaying = true;
+                const utterance = new SpeechSynthesisUtterance(sentences[currentSentenceIndex].en);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.9;
+                utterance.onend = () => { isPlaying = false; };
+                speechSynthesis.speak(utterance);
+            }
+        }
+
+        function startAutoPlay() {
+            if (autoPlayInterval) clearInterval(autoPlayInterval);
+            autoPlayInterval = setInterval(() => { if (!isPlaying) playSentence(); }, 5000);
+        }
+
+        function stopAutoPlay() {
+            if (autoPlayInterval) clearInterval(autoPlayInterval);
+        }
+
+        function checkAnswer() {
+            const checkBtn = document.getElementById('checkBtn');
+            if (checkBtn.disabled) return;
+            const userInput = document.getElementById('userInput').value.trim();
+            const result = document.getElementById('result');
+            const currentSentence = sentences[currentSentenceIndex];
+            const normalizeApostrophes = (str) => str.replace(/[’‘`]/g, "'");
+
+            if (normalizeApostrophes(userInput) === normalizeApostrophes(currentSentence.en)) {
+                stopAutoPlay();
+                checkBtn.disabled = true;
+                document.getElementById('hintBtn').disabled = true;
+                document.getElementById('playSoundBtn').disabled = true;
+                result.textContent = "Chính xác!";
+                result.className = 'correct';
+                showGoldStarEffect();
+                if (wrongAttempts < 2) {
+                    completedCount++;
+                    document.getElementById('score-counter').textContent = `Điểm: ${completedCount}`;
+                }
+                wrongAttempts = 0;
+                setTimeout(() => {
+                    currentSentenceIndex++;
+                    if (currentSentenceIndex >= TOTAL_SENTENCES) {
+                        let reviewButtonHTML = '';
+                        if (incorrectAnswers.length > 0) {
+                            reviewButtonHTML = `<button class="btn-hint" onclick="showReviewModal()">Xem lại lỗi sai</button>`;
+                        }
+                        document.getElementById('game-container').innerHTML = `<h1>Chúc mừng, ${playerName}!</h1><p>Bạn đã đạt được ${completedCount} trên ${TOTAL_SENTENCES} điểm!</p><div class="button-group"><button class="btn-check" onclick="resetGame()">Chơi lại</button>${reviewButtonHTML}</div>`;
+                    } else {
+                        updateGameScreen();
+                        playSentence();
+                        startAutoPlay();
+                    }
+                }, 2000);
+            } else {
+                wrongAttempts++;
+                result.textContent = `Không đúng, thử lại nhé! (Còn ${3 - wrongAttempts} lần thử)`;
+                result.className = 'incorrect';
+                if (wrongAttempts >= 3) {
+                    stopAutoPlay();
+                    checkBtn.disabled = true;
+                    document.getElementById('hintBtn').disabled = true;
+                    document.getElementById('playSoundBtn').disabled = true;
+                    if (!incorrectAnswers.some(item => item.en === currentSentence.en)) {
+                        incorrectAnswers.push(currentSentence);
+                    }
+                    wrongAttempts = 0;
+                    result.textContent = "Chuyển sang câu tiếp theo...";
+                    setTimeout(() => {
+                        currentSentenceIndex++;
+                        if (currentSentenceIndex >= TOTAL_SENTENCES) {
+                             let reviewButtonHTML = '';
+                            if (incorrectAnswers.length > 0) {
+                                reviewButtonHTML = `<button class="btn-hint" onclick="showReviewModal()">Xem lại lỗi sai</button>`;
+                            }
+                            document.getElementById('game-container').innerHTML = `<h1>Trò chơi kết thúc, ${playerName}!</h1><p>Bạn đã đạt được ${completedCount} trên ${TOTAL_SENTENCES} điểm.</p><div class="button-group"><button class="btn-check" onclick="resetGame()">Chơi lại</button>${reviewButtonHTML}</div>`;
+                        } else {
+                            updateGameScreen();
+                            playSentence();
+                            startAutoPlay();
+                        }
+                    }, 2000);
+                }
+            }
+        }
+
+        function updateGameScreen() {
+            if (document.getElementById('userInput')) {
+                const currentData = sentences[currentSentenceIndex];
+                document.getElementById('userInput').value = '';
+                document.getElementById('vietnamese-translation').textContent = currentData.vi;
+                document.getElementById('hint').textContent = '';
+                document.getElementById('result').textContent = '';
+                document.getElementById('question-counter').textContent = `Câu ${currentSentenceIndex + 1} / ${TOTAL_SENTENCES}`;
+                document.getElementById('score-counter').textContent = `Điểm: ${completedCount}`;
+                const checkBtn = document.getElementById('checkBtn');
+                if (checkBtn) checkBtn.disabled = false;
+                const hintBtn = document.getElementById('hintBtn');
+                if (hintBtn) hintBtn.disabled = false;
+                const playSoundBtn = document.getElementById('playSoundBtn');
+                if (playSoundBtn) playSoundBtn.disabled = false;
+            }
+        }
+
+        function showHint() {
+            document.getElementById('hint').innerHTML = `Gợi ý: ${sentences[currentSentenceIndex].en}`;
+        }
+        
+        function clearHint() {
+            const hintEl = document.getElementById('hint');
+            if(hintEl) {
+                hintEl.innerHTML = '';
+            }
+        }
+
+        function submitName() {
+            const nameInput = document.getElementById('playerNameInput');
+            playerName = nameInput.value.trim();
+            if (playerName) {
+                startGame();
+            } else {
+                alert("Vui lòng nhập tên của bạn!");
+            }
+        }
+
+        function startGame() {
+            wrongAttempts = 0;
+            currentSentenceIndex = 0;
+            completedCount = 0;
+            incorrectAnswers = [];
+            const currentData = sentences[currentSentenceIndex];
+            document.getElementById('game-container').innerHTML = `
+                <h1>School Day Fun</h1>
+                <p>Listen and type what you hear.<span class="instruction-vi">Hãy lắng nghe và gõ lại câu bạn nghe được.</span></p>
+                <p id="vietnamese-translation">${currentData.vi}</p>
+                <input type="text" id="userInput" placeholder="Gõ câu trả lời tại đây...">
+                <div class="button-group">
+                    <button id="playSoundBtn" class="btn-play" onclick="playSentence()">&#9658; Nghe lại</button>
+                    <button id="checkBtn" class="btn-check" onclick="checkAnswer()">Kiểm tra</button>
+                    <button id="hintBtn" class="btn-hint" onclick="showHint()">Gợi ý</button>
+                    <button id="resetBtn" class="btn-reset" onclick="resetGame()">Chơi lại</button>
+                </div>
+                <div class="progress-display">
+                    <p id="question-counter">Câu ${currentSentenceIndex + 1} / ${TOTAL_SENTENCES}</p>
+                    <p id="score-counter">Điểm: ${completedCount}</p>
+                </div>
+                <p id="hint"></p>
+                <p id="result"></p>
+            `;
+            const userInputEl = document.getElementById('userInput');
+            userInputEl.addEventListener('keypress', handleKeyPress);
+            userInputEl.addEventListener('focus', clearHint);
+
+            const translationEl = document.getElementById('vietnamese-translation');
+            if (translationEl) {
+                translationEl.addEventListener('copy', (event) => event.preventDefault());
+            }
+
+            playSentence();
+            startAutoPlay();
+        }
+
+        function resetGame() {
+            stopAutoPlay();
+            speechSynthesis.cancel();
+            document.getElementById('game-container').innerHTML = `
+                <h1>Welcome to School Day Fun!</h1>
+                <p>Please enter your name to start.</p>
+                <input type="text" id="playerNameInput" placeholder="Your Name" value="${playerName}">
+                <button class="btn-check" onclick="submitName()">Start Game</button>
+            `;
+        }
+        
+        function showReviewModal() {
+            const modal = document.getElementById('reviewModal');
+            const list = document.getElementById('mistakeList');
+            list.innerHTML = '';
+            incorrectAnswers.forEach(item => {
+                const listItem = document.createElement('li');
+                listItem.innerHTML = `<strong>Đúng:</strong> ${item.en}<br><em>${item.vi}</em>`;
+                list.appendChild(listItem);
+            });
+            modal.style.display = 'flex';
+        }
+
+        function closeReviewModal() {
+            document.getElementById('reviewModal').style.display = 'none';
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                event.preventDefault(); 
+                checkAnswer();
+            }
+        }
+    </script>
+</body>
+</html>
